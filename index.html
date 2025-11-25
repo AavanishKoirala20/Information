@@ -1,9 +1,3 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>cPanel & WordPress Troubleshooting Guide</title>
 <style>
   :root{
     --bg:#0f1724; --card:#0b1220; --muted:#9aa6b2; --accent:#7dd3fc;
@@ -11,476 +5,147 @@
     --code-bg:#071022;
     --maxw:1100px;
   }
-  *{box-sizing:border-box}
+
+  *{ box-sizing:border-box }
+
   body{
-    margin:0; font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
-    color:#e6eef6; background: linear-gradient(180deg,#071024 0%, #071724 40%, #02121a 100%);
-    -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+    margin:0;
+    font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    color:#e6eef6;
+    background: linear-gradient(180deg,#071024 0%, #071724 40%, #02121a 100%);
+    -webkit-font-smoothing:antialiased;
     padding:32px;
   }
 
-  .header {
-text-align: center;
-font-size: 24px;
-font-weight: bold;
-margin-bottom: 30px;
-}
-.image-section {
-display: flex;
-justify-content: space-between;
-gap: 20px;
-margin-bottom: 30px;
-}
-.image-box {
-width: 32%;
-height: 200px;
-background-color: #e0e0e0;
-border: 1px solid #ccc;
-display: flex;
-align-items: center;
-justify-content: center;
-font-size: 14px;
-}
-.preparedBy {
-margin-top: 40px;
-font-size: 18px;
-text-align: center;
-font-weight: bold;
-}
-  .wrap{max-width:var(--maxw); margin:0 auto;}
+  .wrap{ max-width:var(--maxw); margin:0 auto; }
+
   header{
-    display:flex; gap:16px; align-items:center; margin-bottom:20px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:16px;
+    align-items:center;
+    margin-bottom:20px;
   }
-  header h1{margin:0; font-size:20px; letter-spacing:0.2px}
-  header p{margin:0; color:var(--muted); font-size:13px}
+
+  header h1{ font-size:22px; margin:0; }
+  header p{ margin:0; color:var(--muted); font-size:14px; }
+  .tag{ margin-left:auto; }
+
+  /* MAIN GRID */
   .grid{
-    display:grid; grid-template-columns: 1fr 360px; gap:20px;
+    display:grid;
+    grid-template-columns: 1fr 360px;
+    gap:20px;
   }
-  @media (max-width:920px){ .grid{ grid-template-columns:1fr } }
+
+  /* Tablet: sidebar stacks */
+  @media (max-width:1020px){
+    .grid{
+      grid-template-columns: 1fr;
+    }
+    aside .card{
+      position:relative;
+      top:unset;
+    }
+  }
+
+  /* Width adjustments for smaller phones */
+  @media (max-width:680px){
+    body{ padding:20px; }
+    header h1{ font-size:19px; }
+  }
+
+  /* Cards */
   .card{
     background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
-    border-radius:12px; padding:18px; box-shadow: 0 6px 20px rgba(2,6,23,0.6);
+    padding:18px;
+    border-radius:12px;
     border:1px solid rgba(255,255,255,0.03);
+    box-shadow: 0 6px 20px rgba(2,6,23,0.6);
   }
-  .section-title{display:flex; justify-content:space-between; align-items:center; gap:12px}
-  .section-title h2{margin:0; font-size:16px}
-  .muted{color:var(--muted); font-size:13px}
-  .list{margin:12px 0 0;padding:0; list-style:none; display:grid; gap:12px}
-  .item{background:var(--glass); padding:12px; border-radius:8px; border:1px solid rgba(255,255,255,0.02)}
-  .item h3{margin:0 0 6px; font-size:15px}
-  .item p{margin:0; color:var(--muted); font-size:13px}
-  table{width:100%; border-collapse:collapse; margin-top:8px}
-  th,td{padding:8px 6px; text-align:left; border-bottom:1px dashed rgba(255,255,255,0.03)}
-  code, pre{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", monospace; font-size:13px}
-  pre{background:var(--code-bg); color:#d8eefc; padding:12px; border-radius:8px; overflow:auto; margin:8px 0;}
-  .code-row{display:flex; gap:8px; align-items:center}
-  .btn {
-    background:transparent; color:var(--accent); border:1px solid rgba(125,211,252,0.12);
-    padding:6px 10px; border-radius:8px; cursor:pointer; font-size:13px;
+
+  /* Title rows */
+  .section-title{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px;
   }
-  .btn:active{transform:translateY(1px)}
-  .sidebar .card{position:sticky; top:24px}
-  .small{font-size:13px; color:var(--muted)}
-  .tag{background:rgba(125,211,252,0.07); color:var(--accent); padding:6px 8px; border-radius:999px; font-size:12px;}
-  footer{margin-top:20px; color:var(--muted); font-size:13px; text-align:center}
-  .copy-hint{font-size:12px; color:var(--muted); margin-left:6px}
-  .cols{display:grid; grid-template-columns:1fr 1fr; gap:12px}
-  @media (max-width:640px){ .cols{grid-template-columns:1fr} }
-  .search{
-    display:flex; gap:8px; margin-bottom:12px;
+  .section-title h2{ margin:0; font-size:17px; }
+  .small{ font-size:13px; color:var(--muted); }
+
+  /* Lists */
+  .list{ margin-top:12px; list-style:none; padding:0; display:grid; gap:12px; }
+  .item{
+    background:var(--glass);
+    padding:12px;
+    border-radius:8px;
+    border:1px solid rgba(255,255,255,0.02);
   }
-  .search input{flex:1; padding:8px 10px; border-radius:8px; border:1px solid rgba(255,255,255,0.03); background:transparent; color:inherit}
-  .notice{background:linear-gradient(90deg, rgba(125,211,252,0.06), rgba(125,211,252,0.02)); padding:10px; border-radius:8px; color:var(--muted); font-size:13px}
+
+  /* Two-column internal sections */
+  .cols{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+  }
+
+  @media (max-width:680px){
+    .cols{
+      grid-template-columns:1fr;
+    }
+  }
+
+  /* Tables — make scrollable */
+  table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:8px;
+    display:block;
+    overflow-x:auto;
+    white-space:nowrap;
+  }
+  th,td{
+    text-align:left;
+    padding:8px 6px;
+    border-bottom:1px dashed rgba(255,255,255,0.03);
+  }
+
+  /* Code blocks */
+  code, pre{
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", monospace;
+    font-size:13px;
+  }
+  pre{
+    background:var(--code-bg);
+    color:#d8eefc;
+    padding:12px;
+    border-radius:8px;
+    overflow:auto;
+    margin:8px 0;
+  }
+
+  .btn{
+    background:transparent;
+    color:var(--accent);
+    border:1px solid rgba(125,211,252,0.12);
+    padding:6px 10px;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:13px;
+    white-space:nowrap;
+  }
+
+  .btn:active{ transform: translateY(1px); }
+
+  .copy-hint{ color:var(--muted); font-size:12px; }
+
+  /* Footer */
+  footer{
+    margin-top:24px;
+    text-align:center;
+    color:var(--muted);
+    font-size:13px;
+  }
 </style>
-</head>
-<body>
-<div class="wrap">
-  <header>
-    <div>
-        <h1>cPanel & WordPress — Errors, Fixes, Files & Code</h1>
-      <p class="muted">Concise troubleshooting: common errors, causes, fixes, .htaccess & index.php examples, permissions, and plugins.</p>
-        <p class="muted">Prepared By: Aavanish Koirala, Pranav Ghimire.</p>
-    </div>
-    <div style="margin-left:auto"><span class="tag">Printable</span></div>
-  </header>
-
-  <div class="grid">
-    <!-- MAIN -->
-    <main class="card" style="overflow:auto;">
-      <!-- Errors -->
-      <section aria-labelledby="errors-title">
-        <div class="section-title">
-          <h2 id="errors-title">Common cPanel + WordPress Errors (with causes & fixes)</h2>
-          <span class="small">Quick fixes for common HTTP & WP issues</span>
-        </div>
-
-        <ul class="list" role="list">
-          <li class="item">
-            <h3>404 Not Found</h3>
-            <p class="small"><strong>Meaning:</strong> Page/resource missing or permalink rules broken.</p>
-            <div class="cols">
-              <div>
-                <p class="muted"><strong>Common causes</strong></p>
-                <ul class="small muted">
-                  <li>Permalinks corrupted</li>
-                  <li>Missing or wrong <code>.htaccess</code></li>
-                  <li>Wrong document root (not public_html)</li>
-                </ul>
-              </div>
-              <div>
-                <p class="muted"><strong>Fixes</strong></p>
-                <ul class="small muted">
-                  <li>Settings → Permalinks → Save Changes</li>
-                  <li>Recreate/re-upload <code>.htaccess</code> (example below)</li>
-                  <li>Check file paths & ensure page exists</li>
-                </ul>
-              </div>
-            </div>
-          </li>
-
-          <li class="item">
-            <h3>403 Forbidden</h3>
-            <p class="small"><strong>Meaning:</strong> Server denies access.</p>
-            <div class="cols">
-              <div>
-                <p class="muted"><strong>Common causes</strong></p>
-                <ul class="small muted">
-                  <li>Wrong file/folder permissions</li>
-                  <li>Corrupt .htaccess or hotlink protection</li>
-                  <li>Security plugin blocking</li>
-                </ul>
-              </div>
-              <div>
-                <p class="muted"><strong>Fixes</strong></p>
-                <ul class="small muted">
-                  <li>Set folder = <code>755</code>, files = <code>644</code></li>
-                  <li>Temporarily rename <code>.htaccess</code></li>
-                  <li>Disable security plugins / check cPanel hotlink protection</li>
-                </ul>
-              </div>
-            </div>
-          </li>
-
-          <li class="item">
-            <h3>500 Internal Server Error</h3>
-            <p class="small"><strong>Meaning:</strong> Generic server error (PHP, permissions, syntax).</p>
-            <div class="cols">
-              <div>
-                <p class="muted"><strong>Common causes</strong></p>
-                <ul class="small muted">
-                  <li>Corrupted <code>.htaccess</code></li>
-                  <li>PHP memory limit too low</li>
-                  <li>Plugin/theme conflict or bad custom code</li>
-                  <li>Wrong PHP version</li>
-                </ul>
-              </div>
-              <div>
-                <p class="muted"><strong>Fixes</strong></p>
-                <ul class="small muted">
-                  <li>Reset <code>.htaccess</code> (example below)</li>
-                  <li>Increase memory: <code>define('WP_MEMORY_LIMIT','256M');</code></li>
-                  <li>Disable plugins by renaming <code>/wp-content/plugins</code></li>
-                  <li>Switch PHP version in cPanel; check error logs</li>
-                </ul>
-              </div>
-            </div>
-          </li>
-
-          <li class="item">
-            <h3>503 / 504 (Service Unavailable / Gateway Timeout)</h3>
-            <p class="small">Server overloaded or PHP-FPM / execution timeout.</p>
-            <p class="small muted"><strong>Fixes:</strong> Increase <code>max_execution_time</code> in MultiPHP INI Editor; disable heavy plugins/backups; contact host.</p>
-          </li>
-
-          <li class="item">
-            <h3>Error Establishing Database Connection</h3>
-            <p class="small">DB credentials wrong, MySQL down, or corrupted tables.</p>
-            <p class="small muted"><strong>Fixes:</strong> Verify <code>DB_NAME, DB_USER, DB_PASSWORD, DB_HOST</code> in <code>wp-config.php</code>. Use <code>define('WP_ALLOW_REPAIR',true);</code> to repair DB then remove it.</p>
-          </li>
-
-          <li class="item">
-            <h3>401 Unauthorized / Login Issues</h3>
-            <p class="small muted">Check .htpasswd protection, reset credentials, disable external auth plugins.</p>
-          </li>
-
-          <li class="item">
-            <h3>White Screen of Death</h3>
-            <p class="small muted"><strong>Fixes:</strong> Increase memory, enable debugging (<code>WP_DEBUG</code>) and check <code>/wp-content/debug.log</code>, disable plugins/themes.</p>
-          </li>
-        </ul>
-      </section>
-
-      <!-- Important Files -->
-      <section style="margin-top:18px;" aria-labelledby="files-title">
-        <div class="section-title">
-          <h2 id="files-title">Important WordPress Files & Folders</h2>
-          <span class="small">Files you'll often edit or check</span>
-        </div>
-
-        <table aria-label="WordPress core files">
-          <thead>
-            <tr><th>File / Folder</th><th>Purpose</th></tr>
-          </thead>
-          <tbody>
-            <tr><td><code>index.php</code></td><td>Front controller that loads WP theme / environment</td></tr>
-            <tr><td><code>wp-config.php</code></td><td>Database credentials & core settings (sensitive)</td></tr>
-            <tr><td><code>.htaccess</code></td><td>URL rewrite rules, redirects, security rules (Apache)</td></tr>
-            <tr><td><code>wp-load.php</code></td><td>Bootstraps WordPress environment</td></tr>
-            <tr><td><code>wp-blog-header.php</code></td><td>Loads theme + sends headers</td></tr>
-            <tr><td><code>functions.php</code></td><td>Theme functions & hooks (in active theme)</td></tr>
-            <tr><td><code>wp-admin/</code></td><td>Admin interface files</td></tr>
-            <tr><td><code>wp-includes/</code></td><td>WordPress core engine</td></tr>
-            <tr><td><code>wp-content/</code></td><td>Plugins, themes, uploads — user-modifiable</td></tr>
-          </tbody>
-        </table>
-      </section>
-
-      <!-- Permissions -->
-      <section style="margin-top:18px;" aria-labelledby="perm-title">
-        <div class="section-title">
-          <h2 id="perm-title">File Permissions (755, 644, 600, etc.)</h2>
-          <span class="small">How numeric permission values map to rwx</span>
-        </div>
-
-        <div class="cols" style="margin-top:8px;">
-          <div>
-            <p class="muted"><strong>Quick primer</strong></p>
-            <ul class="small muted">
-              <li>Permissions are Owner | Group | Public (3 digits)</li>
-              <li>Read = 4, Write = 2, Execute = 1 → add them up</li>
-              <li>7 = rwx, 6 = rw-, 5 = r-x, 4 = r--</li>
-            </ul>
-          </div>
-          <div>
-            <p class="muted"><strong>Common values</strong></p>
-            <ul class="small muted">
-              <li><code>755</code> — FOLDERS (Owner rwx, Group r-x, Public r-x)</li>
-              <li><code>644</code> — FILES (Owner rw-, Group r--, Public r--)</li>
-              <li><code>600</code> — Private file only owner (good for wp-config.php)</li>
-              <li><code>700</code> — Owner-only folders</li>
-              <li><code>777</code> — Avoid (world writable — security risk)</li>
-            </ul>
-            <p class="small muted">Example chmod commands:</p>
-            <pre><code># set folders to 755
-find /path/to/site -type d -exec chmod 755 {} \;
-# set files to 644
-find /path/to/site -type f -exec chmod 644 {} \;
-# make wp-config.php private
-chmod 600 /path/to/site/wp-config.php
-</code></pre>
-          </div>
-        </div>
-      </section>
-
-      <!-- Plugins -->
-      <section style="margin-top:18px;" aria-labelledby="plugins-title">
-        <div class="section-title">
-          <h2 id="plugins-title">Plugin Categories & Examples</h2>
-          <span class="small">Plugins that help (and ones that commonly cause trouble)</span>
-        </div>
-
-        <div style="margin-top:10px;">
-          <div class="cols">
-            <div>
-              <p class="muted"><strong>Essential plugin categories</strong></p>
-              <ul class="small muted">
-                <li>Security — Wordfence, iThemes, Sucuri</li>
-                <li>Backup — UpdraftPlus, All-in-One WP Migration</li>
-                <li>Caching/Performance — LiteSpeed Cache, WP Super Cache, WP Rocket</li>
-                <li>SEO — Yoast SEO, RankMath</li>
-                <li>Forms — WPForms, Contact Form 7</li>
-              </ul>
-            </div>
-            <div>
-              <p class="muted"><strong>Plugins that often cause issues</strong></p>
-              <ul class="small muted">
-                <li>Page builders (Elementor) — heavy memory usage</li>
-                <li>Backup plugins during runtime — cause timeouts</li>
-                <li>Security plugins — can lock you out (403)</li>
-                <li>Old or abandoned plugins — compatibility & security risk</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Code snippets -->
-      <section style="margin-top:18px;" aria-labelledby="code-title">
-        <div class="section-title">
-          <h2 id="code-title">Code Snippets — .htaccess, index.php, WP debug & memory</h2>
-          <span class="small">Click "Copy" to copy each block</span>
-        </div>
-
-        <div style="margin-top:10px;">
-          <div class="small muted">Default WordPress <code>.htaccess</code> (use to fix 404s/rewrites)</div>
-          <div class="code-row" style="margin-top:6px;">
-            <button class="btn" data-copy-target="ht-default">Copy .htaccess</button>
-            <span class="copy-hint">Default WP rewrite</span>
-          </div>
-          <pre id="ht-default"><code># BEGIN WordPress
-<IfModule mod_rewrite.c>
-RewriteEngine On
-RewriteBase /
-RewriteRule ^index\.php$ - [L]
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule . /index.php [L]
-</IfModule>
-# END WordPress
-</code></pre>
-
-          <div class="small muted" style="margin-top:10px">A simple security-hardened <code>.htaccess</code> (basic rules — review before using):</div>
-          <div class="code-row" style="margin-top:6px;">
-            <button class="btn" data-copy-target="ht-hard">Copy Hardened .htaccess</button>
-            <span class="copy-hint">Blocking common probes, protect wp-config</span>
-          </div>
-          <pre id="ht-hard"><code># Hardened .htaccess — review before use
-# BEGIN WordPress
-<IfModule mod_rewrite.c>
-RewriteEngine On
-RewriteBase /
-RewriteRule ^index\.php$ - [L]
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule . /index.php [L]
-</IfModule>
-# END WordPress
-
-# Protect wp-config.php
-<files wp-config.php>
-order allow,deny
-deny from all
-</files>
-
-# Disable directory browsing
-Options -Indexes
-
-# Protect .htaccess
-<files .htaccess>
-order allow,deny
-deny from all
-</files>
-
-# Block common file types from direct access
-<FilesMatch "\.(ini|log|sh|env|sql)$">
-  Order allow,deny
-  Deny from all
-</FilesMatch>
-</code></pre>
-
-          <div class="small muted" style="margin-top:10px">Default <code>index.php</code> (root of WP install)</div>
-          <div class="code-row" style="margin-top:6px;">
-            <button class="btn" data-copy-target="index-php">Copy index.php</button>
-            <span class="copy-hint">WP front controller</span>
-          </div>
-          <pre id="index-php"><code>&lt;?php
-/**
- * Front to the WordPress application.
- *
- * Loads the WordPress environment and template.
- */
-define( 'WP_USE_THEMES', true );
-
-/** Loads the WordPress Environment and Template */
-require __DIR__ . '/wp-blog-header.php';
-</code></pre>
-
-          <div class="small muted" style="margin-top:10px">Useful WP settings (wp-config.php snippets)</div>
-          <div class="code-row" style="margin-top:6px;">
-            <button class="btn" data-copy-target="wp-config">Copy wp-config snippets</button>
-            <span class="copy-hint">memory, debug, repair</span>
-          </div>
-          <pre id="wp-config"><code>// Increase memory
-define('WP_MEMORY_LIMIT', '256M');
-
-// Enable debug logging (do not show on production)
-define('WP_DEBUG', true);
-define('WP_DEBUG_LOG', true);
-define('WP_DEBUG_DISPLAY', false);
-
-// Temporary DB repair (remove after use)
-define('WP_ALLOW_REPAIR', true);
-</code></pre>
-        </div>
-      </section>
-
-      <footer>
-        Tip: when editing <code>wp-config.php</code> or <code>.htaccess</code>, keep a backup copy and test on staging if possible.
-      </footer>
-    </main>
-
-    <!-- SIDEBAR -->
-    <aside class="sidebar">
-      <div class="card">
-        <div class="section-title">
-          <h2>Quick Checklist</h2>
-          <span class="small">When troubleshooting</span>
-        </div>
-        <ol style="margin-top:10px" class="small muted">
-          <li>Check server error logs (cPanel & Apache/PHP logs)</li>
-          <li>Temporarily rename <code>.htaccess</code> and test</li>
-          <li>Disable plugins by renaming <code>/wp-content/plugins</code></li>
-          <li>Switch to a default theme (Twenty Twenty-one) to test theme issues</li>
-          <li>Verify DB credentials in <code>wp-config.php</code></li>
-          <li>Check file & folder permissions (folders 755, files 644)</li>
-          <li>If 500 error, check PHP version & memory limits in cPanel</li>
-        </ol>
-      </div>
-
-      <div class="card" style="margin-top:14px">
-        <div class="section-title">
-          <h2>Common Commands</h2>
-          <span class="small">SSH / CLI</span>
-        </div>
-        <pre class="small muted"><code># Fix permissions (run from site root)
-find . -type d -exec chmod 755 {} \;
-find . -type f -exec chmod 644 {} \;
-chmod 600 wp-config.php
-
-# Disable plugins quickly
-mv wp-content/plugins wp-content/plugins_disabled
-
-# Repair DB via wp-config.php (temporary)
-# add define('WP_ALLOW_REPAIR', true); then visit
-# https://your-site.com/wp-admin/maint/repair.php
-</code></pre>
-      </div>
-
-      <div class="card" style="margin-top:14px">
-        <div class="section-title">
-          <h2>When to contact host</h2>
-        </div>
-        <ul class="small muted">
-          <li>MySQL service down / frequent DB disconnects</li>
-          <li>502/504 reverse proxy issues or load balancer timeout</li>
-          <li>Server-level outages or resource limits (CPU, memory)</li>
-        </ul>
-      </div>
-    </aside>
-  </div>
-</div>
-
-<script>
-  // Copy buttons
-  document.querySelectorAll('.btn[data-copy-target]').forEach(btn=>{
-    btn.addEventListener('click', async ()=>{
-      const id = btn.getAttribute('data-copy-target');
-      const el = document.getElementById(id);
-      if(!el) return;
-      const text = el.innerText;
-      try{
-        await navigator.clipboard.writeText(text);
-        btn.innerText = 'Copied ✓';
-        setTimeout(()=> btn.innerText = 'Copy ' + (id.includes('ht') ? '.htaccess' : id.includes('index') ? 'index.php' : 'snippets'), 1200);
-      }catch(e){
-        // fallback
-        const ta = document.createElement('textarea');
-        ta.value = text; document.body.appendChild(ta); ta.select();
-        try{ document.execCommand('copy'); btn.innerText = 'Copied ✓' }catch(e2){ alert('Copy failed — select and copy manually') }
-        ta.remove();
-      }
-    });
-  });
-</script>
-</body>
-</html>
